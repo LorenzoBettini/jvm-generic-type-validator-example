@@ -9,6 +9,7 @@
 package org.eclipse.xtext.example.domainmodel.formatting2;
 
 import org.eclipse.xtext.common.types.JvmFormalParameter;
+import org.eclipse.xtext.common.types.JvmTypeParameter;
 import org.eclipse.xtext.example.domainmodel.domainmodel.AbstractElement;
 import org.eclipse.xtext.example.domainmodel.domainmodel.DomainModel;
 import org.eclipse.xtext.example.domainmodel.domainmodel.DomainmodelPackage;
@@ -69,13 +70,21 @@ public class DomainmodelFormatter extends XbaseFormatter {
 
 	protected void _format(Operation operation, IFormattableDocument document) {
 		document.append(regionFor(operation).keyword("op"), this::oneSpace);
-		document.surround(regionFor(operation).keyword("("), this::noSpace);
-		if (!operation.getParams().isEmpty()) {
-			for (ISemanticRegion comma : regionFor(operation).keywords(",")) {
+		if (!operation.getTypeParameters().isEmpty()) {
+			document.append(regionFor(operation).keyword("<"), this::noSpace);
+			for (JvmTypeParameter parameter : operation.getTypeParameters()) {
+				document.format(parameter);
+				ISemanticRegion comma = immediatelyFollowing(parameter).keyword(",");
 				document.append(document.prepend(comma, this::noSpace), this::oneSpace);
 			}
+			document.append(document.prepend(regionFor(operation).keyword(">"), this::noSpace), this::oneSpace);
+		}
+		document.surround(regionFor(operation).keyword("("), this::noSpace);
+		if (!operation.getParams().isEmpty()) {
 			for (JvmFormalParameter params : operation.getParams()) {
 				document.format(params);
+				ISemanticRegion comma = immediatelyFollowing(params).keyword(",");
+				document.append(document.prepend(comma, this::noSpace), this::oneSpace);
 			}
 			document.prepend(regionFor(operation).keyword(")"), this::noSpace);
 		}

@@ -114,6 +114,91 @@ class QuickfixTest extends AbstractQuickfixTest {
 		)
 	}
 
+	@Test def add_unimplemented_methods_with_generic_operations() {
+		'''
+			entity Blog implements java.util.List<String> {
+			}
+		'''.testQuickfixesOn(CLASS_MUST_BE_ABSTRACT,
+			new Quickfix("Add unimplemented methods", "Add unimplemented methods", '''
+				entity Blog implements java.util.List<String> {
+					op add(String e):boolean {
+						throw new UnsupportedOperationException
+					}
+					op add(int index, String element):void {
+						throw new UnsupportedOperationException
+					}
+					op addAll(java.util.Collection<? extends String> c):boolean {
+						throw new UnsupportedOperationException
+					}
+					op addAll(int index, java.util.Collection<? extends String> c):boolean {
+						throw new UnsupportedOperationException
+					}
+					op clear():void {
+						throw new UnsupportedOperationException
+					}
+					op contains(Object o):boolean {
+						throw new UnsupportedOperationException
+					}
+					op containsAll(java.util.Collection<? extends Object> c):boolean {
+						throw new UnsupportedOperationException
+					}
+					op get(int index):String {
+						throw new UnsupportedOperationException
+					}
+					op indexOf(Object o):int {
+						throw new UnsupportedOperationException
+					}
+					op isEmpty():boolean {
+						throw new UnsupportedOperationException
+					}
+					op iterator():java.util.Iterator<String> {
+						throw new UnsupportedOperationException
+					}
+					op lastIndexOf(Object o):int {
+						throw new UnsupportedOperationException
+					}
+					op listIterator():java.util.ListIterator<String> {
+						throw new UnsupportedOperationException
+					}
+					op listIterator(int index):java.util.ListIterator<String> {
+						throw new UnsupportedOperationException
+					}
+					op remove(Object o):boolean {
+						throw new UnsupportedOperationException
+					}
+					op remove(int index):String {
+						throw new UnsupportedOperationException
+					}
+					op removeAll(java.util.Collection<? extends Object> c):boolean {
+						throw new UnsupportedOperationException
+					}
+					op retainAll(java.util.Collection<? extends Object> c):boolean {
+						throw new UnsupportedOperationException
+					}
+					op set(int index, String element):String {
+						throw new UnsupportedOperationException
+					}
+					op size():int {
+						throw new UnsupportedOperationException
+					}
+					op subList(int fromIndex, int toIndex):java.util.List<String> {
+						throw new UnsupportedOperationException
+					}
+					op toArray():Object [] {
+						throw new UnsupportedOperationException
+					}
+					op <T extends Object> toArray(T [] a):T [] {
+						throw new UnsupportedOperationException
+					}
+				}
+			'''),
+			new Quickfix("Make entity abstract", "Make entity abstract", '''
+				abstract entity Blog implements java.util.List<String> {
+				}
+			''')
+		)
+	}
+
 	@Test def fix_class_must_be_abstract_in_package() {
 		'''
 			package examples {

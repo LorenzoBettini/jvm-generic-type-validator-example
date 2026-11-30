@@ -48,11 +48,45 @@ class FormatterTest extends AbstractFormatterTest {
 	*/
 	@Test def void example2() {
 		'''
-			entity Foo {  op  foo  (  )  :  String  {  "xx"  }  }
+			entity Foo {  op < T , T2 >  foo  (  )  :  String  {  "xx"  }  }
 		'''.assertFormattedTo('''
 			entity Foo {
-				op foo():String {
+				op <T, T2> foo():String {
 					"xx"
+				}
+			}
+		''')
+	}
+
+	@Test def void genericOperationWithBoundsAndParameters() {
+		'''
+			entity Foo { op < T  extends  Comparable < T > &  java.io.Serializable , U extends java.util.Map < String , T > >  foo ( T  first , java.util.Map < String , U >  second ) : T { first } }
+		'''.assertFormattedTo('''
+			entity Foo {
+				op <T extends Comparable<T> & java.io.Serializable, U extends java.util.Map<String, T>> foo(T first, java.util.Map<String, U> second):T {
+					first
+				}
+			}
+		''')
+	}
+
+	@Test def void genericOperationIsStable() {
+		'''
+			entity Foo {
+				op <T> foo(T value) {
+					value
+				}
+			}
+		'''.assertUnformattedEqualsFormatted
+	}
+
+	@Test def void ordinaryOperationParameters() {
+		'''
+			entity Foo { op foo ( String a , Integer b ) { a } }
+		'''.assertFormattedTo('''
+			entity Foo {
+				op foo(String a, Integer b) {
+					a
 				}
 			}
 		''')

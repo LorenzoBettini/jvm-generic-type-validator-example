@@ -146,6 +146,20 @@ class CompilerTest {
 		]
 	}
 
+	@Test def void testGeneratedJavaWithGenericOperation() throws Exception {
+		'''
+			entity Foo {
+				op <T> toArray(T[] a): T[] {
+					return a
+				}
+			}
+		'''.compile [
+			val method = it.compiledClass.getMethod("toArray", typeof(Object[]))
+			assertEquals("T", method.typeParameters.head.name)
+			assertEquals("T[]", method.genericReturnType.typeName)
+		]
+	}
+
 	@Test def void testExplicitGetterReplacesGeneratedOne() throws Exception {
 		'''
 			entity Foo {

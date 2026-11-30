@@ -28,6 +28,7 @@
     </genClasses>
     <genClasses ecoreClass="Domainmodel.ecore#//Property"/>
     <genClasses ecoreClass="Domainmodel.ecore#//Operation">
+      <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference Domainmodel.ecore#//Operation/typeParameters"/>
       <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference Domainmodel.ecore#//Operation/params"/>
       <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference Domainmodel.ecore#//Operation/body"/>
     </genClasses>

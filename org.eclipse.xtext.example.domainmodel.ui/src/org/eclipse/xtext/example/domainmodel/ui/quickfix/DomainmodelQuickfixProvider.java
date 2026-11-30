@@ -17,6 +17,8 @@ import org.eclipse.xtext.common.types.JvmFormalParameter;
 import org.eclipse.xtext.common.types.JvmMember;
 import org.eclipse.xtext.common.types.JvmOperation;
 import org.eclipse.xtext.common.types.JvmType;
+import org.eclipse.xtext.common.types.JvmTypeParameter;
+import org.eclipse.xtext.common.types.JvmTypeReference;
 import org.eclipse.xtext.common.types.TypesFactory;
 import org.eclipse.xtext.common.types.util.TypeReferences;
 import org.eclipse.xtext.example.domainmodel.domainmodel.DomainmodelFactory;
@@ -87,16 +89,22 @@ public class DomainmodelQuickfixProvider extends XbaseQuickfixProvider {
 		IResolvedOperation resolvedOperation = resolvedFeatures.getResolvedOperation(declaration);
 		Operation operation = DomainmodelFactory.eINSTANCE.createOperation();
 		operation.setName(declaration.getSimpleName());
-		operation.setType(EcoreUtil.copy(resolvedOperation.getResolvedReturnType().toJavaCompliantTypeReference()));
+		EcoreUtil.Copier copier = new EcoreUtil.Copier();
+		for (JvmTypeParameter typeParameter : declaration.getTypeParameters()) {
+			operation.getTypeParameters().add((JvmTypeParameter) copier.copy(typeParameter));
+		}
+		operation.setType((JvmTypeReference) copier.copy(
+				resolvedOperation.getResolvedReturnType().toJavaCompliantTypeReference()));
 
 		for (int i = 0; i < declaration.getParameters().size(); i++) {
 			JvmFormalParameter sourceParameter = declaration.getParameters().get(i);
 			JvmFormalParameter parameter = TypesFactory.eINSTANCE.createJvmFormalParameter();
 			parameter.setName(sourceParameter.getName());
-			parameter.setParameterType(EcoreUtil.copy(
+			parameter.setParameterType((JvmTypeReference) copier.copy(
 					resolvedOperation.getResolvedParameterTypes().get(i).toJavaCompliantTypeReference()));
 			operation.getParams().add(parameter);
 		}
+		copier.copyReferences();
 
 		XBlockExpression body = XbaseFactory.eINSTANCE.createXBlockExpression();
 		XThrowExpression throwExpression = XbaseFactory.eINSTANCE.createXThrowExpression();
