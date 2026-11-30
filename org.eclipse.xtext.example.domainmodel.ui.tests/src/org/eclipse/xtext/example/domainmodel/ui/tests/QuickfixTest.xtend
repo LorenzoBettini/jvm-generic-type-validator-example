@@ -34,7 +34,7 @@ class QuickfixTest extends AbstractQuickfixTest {
 		/*
 		 * Xbase-based languages require java project
 		 */
-		projectName.createJavaProject
+		project = projectName.createJavaProject.project
 	}
 
 	@Test def fix_invalid_entity_name() {
@@ -80,7 +80,7 @@ class QuickfixTest extends AbstractQuickfixTest {
 		'''.testQuickfixesOn(CLASS_MUST_BE_ABSTRACT,
 			new Quickfix("Add unimplemented methods", "Add unimplemented methods", '''
 				entity Blog extends java.util.AbstractList<String> {
-				op get(int index):String {
+					op get(int index):String {
 						throw new UnsupportedOperationException
 					}
 					op size():int {
@@ -102,7 +102,7 @@ class QuickfixTest extends AbstractQuickfixTest {
 		'''.testQuickfixesOn(CLASS_MUST_BE_ABSTRACT,
 			new Quickfix("Add unimplemented methods", "Add unimplemented methods", '''
 				entity Blog implements java.lang.Runnable {
-				op run():void {
+					op run():void {
 						throw new UnsupportedOperationException
 					}
 				}
@@ -112,6 +112,56 @@ class QuickfixTest extends AbstractQuickfixTest {
 				}
 			''')
 		)
+	}
+
+	@Test def fix_class_must_be_abstract_in_package() {
+		'''
+			package examples {
+				entity Worker implements java.lang.Runnable {
+				}
+			}
+		'''.testQuickfixesOn(CLASS_MUST_BE_ABSTRACT,
+			new Quickfix("Add unimplemented methods", "Add unimplemented methods", '''
+				package examples {
+					entity Worker implements java.lang.Runnable {
+						op run():void {
+							throw new UnsupportedOperationException
+						}
+					}
+				}
+			'''),
+			new Quickfix("Make entity abstract", "Make entity abstract", '''
+				package examples {
+					abstract entity Worker implements java.lang.Runnable {
+					}
+				}
+			''')
+		)
+	}
+
+	@Test def fix_class_must_be_abstract_in_package_with_import() {
+		val source = '''
+			import java.util.List
+
+			package examples {
+				entity Worker implements List<String> {
+				}
+			}
+		'''
+		val document = getDocument(source)
+		val issue = getValidationIssue(document, CLASS_MUST_BE_ABSTRACT)
+		val makeAbstract = issueResolutionProvider.getResolutions(issue).findFirst [
+			label == "Make entity abstract"
+		]
+
+		assertIssueResolutionResult('''
+			import java.util.List
+
+			package examples {
+				abstract entity Worker implements List<String> {
+				}
+			}
+		''', makeAbstract, source)
 	}
 
 	@Test def fix_unused_imports1() {

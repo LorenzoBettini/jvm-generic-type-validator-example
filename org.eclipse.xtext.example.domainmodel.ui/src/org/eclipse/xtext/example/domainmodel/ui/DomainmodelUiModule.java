@@ -13,9 +13,11 @@ import org.eclipse.xtext.example.domainmodel.ui.autoedit.FantasticEditStrategyPr
 import org.eclipse.xtext.example.domainmodel.ui.linking.DomainmodelLinkingDiagnosticMessageProvider;
 import org.eclipse.xtext.example.domainmodel.ui.navigation.DomainmodelHyperlinkHelper;
 import org.eclipse.xtext.example.domainmodel.ui.outline.FilterOperationsContribution;
+import org.eclipse.xtext.example.domainmodel.ui.quickfix.DomainmodelQuickfixTextEditComposer;
 import org.eclipse.xtext.linking.ILinkingDiagnosticMessageProvider;
 import org.eclipse.xtext.ui.editor.autoedit.AbstractEditStrategyProvider;
 import org.eclipse.xtext.ui.editor.hyperlinking.IHyperlinkHelper;
+import org.eclipse.xtext.ui.editor.model.edit.ITextEditComposer;
 import org.eclipse.xtext.ui.editor.outline.actions.IOutlineContribution;
 
 import com.google.inject.Binder;
@@ -42,6 +44,10 @@ public class DomainmodelUiModule extends AbstractDomainmodelUiModule {
 	@Override
 	public Class<? extends AbstractEditStrategyProvider> bindAbstractEditStrategyProvider() {
 		return FantasticEditStrategyProvider.class;
+	}
+
+	public Class<? extends ITextEditComposer> bindITextEditComposer() {
+		return DomainmodelQuickfixTextEditComposer.class;
 	}
 
 	public void configureFilterOperationsOutlineContribution(Binder binder) {
