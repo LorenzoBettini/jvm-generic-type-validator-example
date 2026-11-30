@@ -58,7 +58,7 @@ public class DomainmodelQuickfixProvider extends XbaseQuickfixProvider {
 	private TypeReferences typeReferences;
 
 	@Fix(org.eclipse.xtext.xbase.validation.IssueCodes.CLASS_MUST_BE_ABSTRACT)
-	public void makeAbstract(final Issue issue, IssueResolutionAcceptor acceptor) {
+	public void quickfixForClassMustBeAbstract(final Issue issue, IssueResolutionAcceptor acceptor) {
 		acceptor.accept(issue, "Add unimplemented methods", "Add unimplemented methods", "Entity.gif",
 				(EObject element, IModificationContext context) -> addUnimplementedMethods((Entity) element, issue));
 		acceptor.accept(issue, "Make entity abstract",
