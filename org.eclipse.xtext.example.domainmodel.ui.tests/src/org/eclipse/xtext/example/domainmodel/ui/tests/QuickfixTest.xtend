@@ -17,6 +17,7 @@ import org.junit.runner.RunWith
 
 import static org.eclipse.xtext.example.domainmodel.validation.IssueCodes.INVALID_FEATURE_NAME
 import static org.eclipse.xtext.example.domainmodel.validation.IssueCodes.INVALID_TYPE_NAME
+import static org.eclipse.xtext.xbase.validation.IssueCodes.CLASS_MUST_BE_ABSTRACT
 import static org.eclipse.xtext.xbase.validation.IssueCodes.IMPORT_UNUSED
 import static org.eclipse.xtext.xbase.validation.IssueCodes.IMPORT_WILDCARD_DEPRECATED
 
@@ -68,6 +69,16 @@ class QuickfixTest extends AbstractQuickfixTest {
 			entity Blog {
 				title : String
 				op setTitle(String title) {}
+			}
+		'''))
+	}
+
+	@Test def fix_class_must_be_abstract() {
+		'''
+			entity Blog extends java.util.AbstractList<String> {
+			}
+		'''.testQuickfixesOn(CLASS_MUST_BE_ABSTRACT, new Quickfix("Make entity abstract", "Make entity abstract", '''
+			abstract entity Blog extends java.util.AbstractList<String> {
 			}
 		'''))
 	}
