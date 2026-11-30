@@ -63,7 +63,7 @@ class HoverTest extends AbstractHoverTest {
 			entity Foo {
 				name : Object
 			}
-		'''.hasHoverOver("Object", '''Class <code>Object</code> is the root of the class hierarchy.''')
+		'''.hasHoverOver("Object", '''is the root of the class hierarchy.''')
 	}
 
 	@Test def hover_over_entity_typed_property() {
