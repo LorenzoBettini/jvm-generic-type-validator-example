@@ -77,10 +77,41 @@ class QuickfixTest extends AbstractQuickfixTest {
 		'''
 			entity Blog extends java.util.AbstractList<String> {
 			}
-		'''.testQuickfixesOn(CLASS_MUST_BE_ABSTRACT, new Quickfix("Make entity abstract", "Make entity abstract", '''
-			abstract entity Blog extends java.util.AbstractList<String> {
+		'''.testQuickfixesOn(CLASS_MUST_BE_ABSTRACT,
+			new Quickfix("Add unimplemented methods", "Add unimplemented methods", '''
+				entity Blog extends java.util.AbstractList<String> {
+				op get(int index):String {
+						throw new UnsupportedOperationException
+					}
+					op size():int {
+						throw new UnsupportedOperationException
+					}
+				}
+			'''),
+			new Quickfix("Make entity abstract", "Make entity abstract", '''
+				abstract entity Blog extends java.util.AbstractList<String> {
+				}
+			''')
+		)
+	}
+
+	@Test def add_unimplemented_methods() {
+		'''
+			entity Blog implements java.lang.Runnable {
 			}
-		'''))
+		'''.testQuickfixesOn(CLASS_MUST_BE_ABSTRACT,
+			new Quickfix("Add unimplemented methods", "Add unimplemented methods", '''
+				entity Blog implements java.lang.Runnable {
+				op run():void {
+						throw new UnsupportedOperationException
+					}
+				}
+			'''),
+			new Quickfix("Make entity abstract", "Make entity abstract", '''
+				abstract entity Blog implements java.lang.Runnable {
+				}
+			''')
+		)
 	}
 
 	@Test def fix_unused_imports1() {
