@@ -14,9 +14,15 @@ import org.eclipse.xtext.example.domainmodel.domainmodel.PackageDeclaration;
 import org.eclipse.xtext.resource.SaveOptions;
 import org.eclipse.xtext.ui.editor.model.edit.DefaultTextEditComposer;
 
+/**
+ * Ensures model-based entity quickfixes are formatted across the affected entity or package.
+ * Xtext invokes the formatter after semantic modifications, but its default serialization only formats undefined
+ * whitespace. Entity quickfixes can reuse existing whitespace, so the affected subtree needs full formatting.
+ *
+ * @author Lorenzo Bettini
+ */
 public class DomainmodelQuickfixTextEditComposer extends DefaultTextEditComposer {
 
-	// Entity quickfixes can affect existing whitespace, not just newly undefined regions.
 	private boolean formatEntityChanges;
 
 	@Override
@@ -30,6 +36,7 @@ public class DomainmodelQuickfixTextEditComposer extends DefaultTextEditComposer
 		if (object instanceof Entity) {
 			formatEntityChanges = true;
 			EObject serializationRoot = object;
+			// Include the outermost package so its indentation and line-break rules are applied too.
 			for (EObject container = object.eContainer(); container instanceof PackageDeclaration;
 					container = container.eContainer()) {
 				serializationRoot = container;
@@ -42,6 +49,7 @@ public class DomainmodelQuickfixTextEditComposer extends DefaultTextEditComposer
 
 	@Override
 	protected SaveOptions getSaveOptions() {
+		// Keep the default behavior for model changes unrelated to entity quickfixes.
 		return formatEntityChanges ? SaveOptions.newBuilder().format().getOptions() : super.getSaveOptions();
 	}
 }
